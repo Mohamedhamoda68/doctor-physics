@@ -475,6 +475,12 @@
             m[sel ? sel.value : ""] = ta.value;
             localStorage.setItem(KEY_NOTES, JSON.stringify(m));
             if (saved) { saved.textContent = "اتحفظ ✓"; }
+            var lh = appEl.querySelector(".pf-listhead");
+            if (lh) {
+              var mm = notesMap();
+              var c = Object.keys(mm).filter(function (k) { return (mm[k] || "").trim(); }).length;
+              lh.textContent = c + " محاضرة فيها ملاحظات — بتتحفظ في المتصفح على جهازك";
+            }
           }, 400);
         });
       }
