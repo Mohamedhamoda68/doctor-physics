@@ -2399,3 +2399,24 @@ html[data-theme="dark"] .bank-ans { background: rgba(63,191,166,.08); border-col
 html[data-theme="dark"] .sheet { background: #1b2220; }
 html[data-theme="dark"] .sheet img { filter: brightness(.94) contrast(1.02); }
 html[data-theme="dark"] .ink-toolbar { background: var(--surface); border-color: var(--line); }
+
+/* ---------- الوضع الليلي: تغطية العناصر ذات الألوان الثابتة ---------- */
+html[data-theme="dark"] .home-hero { background: linear-gradient(180deg, #4c1d95 0%, #2e1065 100%); }
+html[data-theme="dark"] .home-h { color: var(--ink); }
+html[data-theme="dark"] .home-sec { background: #1e1b31; }
+html[data-theme="dark"] .home-sec__name { color: var(--ink); }
+html[data-theme="dark"] .home-sec__meta { color: var(--ink-2); }
+html[data-theme="dark"] .home-sec--open { background: #4c1d95; }
+html[data-theme="dark"] .footer { background: var(--surface); }
+html[data-theme="dark"] .site-foot__mark { color: var(--ink); }
+html[data-theme="dark"] .site-foot__rights { color: var(--ink-2); }
+html[data-theme="dark"] .site-foot__col h3 { color: var(--ink); }
+html[data-theme="dark"] .site-foot__col a { color: var(--ink-2); }
+html[data-theme="dark"] .site-foot__col a:hover { color: var(--violet); }
+html[data-theme="dark"] .bank-q { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .bank-q__missing { color: var(--ink-3); }
+html[data-theme="dark"] .bank-prog__bar { background: rgba(255,255,255,.12); }
+html[data-theme="dark"] .bank-prog__n { color: var(--ink-3); }
+html[data-theme="dark"] .empty { background: var(--surface); border-color: var(--line); }
+/* زر الرجوع ما يتقصّش */
+.topbar__right .backlink { flex: 0 0 auto; max-width: 62vw; }
