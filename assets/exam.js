@@ -355,6 +355,7 @@
 
   function viewWrong() {
     var w = wrongs();
+    if (w.length && !window.DIP_BANK) { ensureBank(function () { rerender(); }); }
     if (!w.length) {
       return '<div class="stack"><p class="eyebrow">الأسئلة الخاطئة</p><h1 class="pf-h1">مفيش أسئلة غلط</h1>' +
         '<p class="pf-listhead">كل سؤال تغلط فيه في التدريب بيتجمع هنا تلقائيًا.</p>' +
