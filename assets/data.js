@@ -1,0 +1,1 @@
+window.DIP_DATA = {"app": "الدكتور في الفيزياء", "dedication": "", "source": "", "sections": [{"name": "دورة تجريبية", "items": [{"type": "pdf", "slug": "test", "name": "ورقة تجريبية", "file": "test.pdf", "kind": "notes", "pages": 1, "o": 1}]}]};

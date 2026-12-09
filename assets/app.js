@@ -354,80 +354,41 @@
   /* ---------- views ---------- */
 
   function viewHome() {
-    var totalV = 0, totalP = 0;
+    var totalV = 0, totalP = 0, totalL = 0;
     DATA.sections.forEach(function (s) {
       var c = counts(s);
-      totalV += c.videos; totalP += c.pdfs;
+      totalV += c.videos; totalP += c.pdfs; totalL += (s.lectures || 0);
     });
-
-    var totals = courseTotals();
-    var exams = 0;
+    var exams = 0, qs = 0;
     DATA.sections.forEach(function (s) {
       var b = bankSectionByName(s.name);
-      if (b) exams += b.exams.length;
+      if (b) b.exams.forEach(function (e) { exams++; qs += (e.count || 0); });
     });
 
-    /* السكشن الحالي مفتوح، بنفس شكل المنصة */
-    var cur = DATA.sections[0];
-    var curRows = "";
-    if (cur) {
-      var b0 = bankSectionByName(cur.name);
-      var ent = [];
-      cur.items.forEach(function (it, i) {
-        var isV = it.type === "video";
-        ent.push({
-          o: typeof it.o === "number" ? it.o : 9000 + i,
-          html: pfRow({
-            kind: isV ? "video" : "pdf",
-            href: itemHref(it),
-            title: isV ? it.title : it.name,
-            btn: isV ? "مشاهدة" : "فتح",
-            icon: isV ? ICON_PLAY : ICON_PDF,
-            pct: itemPct(0, it)
-          })
-        });
-      });
-      if (b0) b0.exams.forEach(function (e, i) {
-        var hw = bankExamKind(e) === "hw";
-        ent.push({
-          o: typeof e.o === "number" ? e.o : 9000 + i,
-          html: pfRow({
-            kind: hw ? "hw" : "exam",
-            href: "#/bank/" + e.id + "/1",
-            title: e.name,
-            btn: hw ? "فتح الواجب" : "أمتحن",
-            icon: hw ? ICON_PEN : ICON_ASK,
-            pct: bankPct(e)
-          })
-        });
-      });
-      ent.sort(function (a, b) { return a.o - b.o; });
-      curRows = ent.map(function (x) { return x.html; }).join("");
-    }
-
     var cards = DATA.sections.map(function (s, i) {
-      if (i === 0) return "";
+      var c = counts(s);
+      var meta = [];
+      if (s.lectures) meta.push(s.lectures + " محاضرة");
+      if (c.videos) meta.push(c.videos + " فيديو");
+      if (c.pdfs) meta.push(c.pdfs + " ورقة");
+      var b = bankSectionByName(s.name);
+      if (b && b.exams.length) meta.push(b.exams.length + " امتحان");
       return '' +
         '<a class="home-sec" href="#/s/' + i + '">' +
           '<span class="home-sec__body">' +
             '<span class="home-sec__name">' + esc(s.name) + '</span>' +
-            '<span class="home-sec__meta">' + esc(metaLine(s)) + '</span>' +
+            '<span class="home-sec__meta">' + esc(meta.join(" · ")) + '</span>' +
           '</span>' +
-          '<span class="home-sec__pos">(' + (totals.starts[i] || 1) + '/' + totals.total + ')</span>' +
           '<span class="home-sec__chev">' + ICON_UP + '</span>' +
         '</a>';
     }).join("");
 
-    var inc = [
-      totalV + " فيديو شرح كامل",
-      totalP + " أوراق PDF بملاحظات المحاضرات",
-      exams + " امتحان وواجب في بنك الأسئلة",
-      "قلم للتعليق والكتابة على صفحات PDF"
-    ];
-    var incMore = [
-      "كل سؤال في صفحة لوحده مع شرح المنصة",
-      "الترتيب زي المنصة بالظبط"
-    ];
+    var stats = [];
+    stats.push(DATA.sections.length + " دورة");
+    if (totalL) stats.push(totalL + " محاضرة");
+    if (totalV) stats.push(totalV + " فيديو");
+    if (totalP) stats.push(totalP + " ورقة PDF");
+    if (qs) stats.push(qs + " سؤال");
 
     function incRow(txt, extra) {
       return '<li class="home-inc__row' + (extra ? ' home-inc__row--extra" hidden' : '"') + '>' +
@@ -436,25 +397,18 @@
         '</li>';
     }
 
-    var curTop = cur ? '' +
-      '<div class="home-sec home-sec--open">' +
-        '<a class="home-sec__top" href="#/s/0">' +
-          '<span class="home-sec__body">' +
-            '<span class="home-sec__name">' + esc(cur.name) + '</span>' +
-            '<span class="home-sec__meta">' + esc(metaLine(cur)) + '</span>' +
-          '</span>' +
-          '<span class="home-sec__pos">(' + (totals.starts[0] || 1) + '/' + totals.total + ')</span>' +
-          '<span class="home-sec__chev">' + ICON_UP + '</span>' +
-        '</a>' +
-        '<div class="home-sec__items">' + curRows + '</div>' +
-      '</div>' : "";
+    var inc = [];
+    if (totalV) inc.push(totalV + " فيديو شرح على المنصة");
+    if (totalP) inc.push(totalP + " ورقة PDF بملاحظات المحاضرات");
+    if (qs) inc.push(qs + " سؤال في بنك الأسئلة بشرح الإجابة");
+    inc.push("قلم للتعليق والكتابة على صفحات PDF");
 
     return '' +
       '<div class="home">' +
         '<section class="home-hero">' +
           '<h1 class="home-hero__title">' + esc(DATA.app) + '</h1>' +
-          '<p class="home-hero__body">' + esc(DATA.dedication) + '</p>' +
-          '<a class="home-cover" href="#/s/0" aria-label="ابدأ الكورس">' +
+          '<p class="home-hero__body">' + esc(DATA.dedication || "") + '</p>' +
+          '<a class="home-cover" href="#/s/0" aria-label="الدورات">' +
             (window.DIP_COVER
               ? '<img src="' + window.DIP_COVER + '" alt="' + esc(DATA.app) + '" decoding="async">'
               : '<span class="home-cover__ph">' +
@@ -465,24 +419,20 @@
         '</section>' +
         '<div class="home-body">' +
           '<div class="home-cta">' +
-            '<a class="home-start" href="#/s/0">أبدأ الكورس</a>' +
-            '<p class="home-sub">انت مشترك بهذا الكورس !</p>' +
+            '<a class="home-start" href="#/s/0">ابدأ من أول دورة</a>' +
+            '<p class="home-sub">' + esc(stats.join(" · ")) + '</p>' +
           '</div>' +
           '<div class="home-inc">' +
-            '<h3 class="home-inc__head">الدروس:</h3>' +
-            '<ul class="home-inc__list">' +
-              inc.map(function (t) { return incRow(t, false); }).join("") +
-              incMore.map(function (t) { return incRow(t, true); }).join("") +
-            '</ul>' +
-            '<button class="home-more" type="button" id="home-more">عرض المزيد</button>' +
+            '<h3 class="home-inc__head">اللي جوه التطبيق:</h3>' +
+            '<ul class="home-inc__list">' + inc.map(function (t) { return incRow(t, false); }).join("") + '</ul>' +
           '</div>' +
-          '<h2 class="home-h">الدروس</h2>' +
-          '<div class="home-secs">' + curTop + cards + '</div>' +
+          '<h2 class="home-h">الدورات</h2>' +
+          '<div class="home-secs">' + cards + '</div>' +
           '<a class="bank-cta" href="#/bank">' +
-            '<span class="bank-cta__icon">' + ICON_PDF + '</span>' +
+            '<span class="bank-cta__icon">' + ICON_ASK + '</span>' +
             '<span class="bank-cta__body">' +
               '<span class="bank-cta__title">بنك الأسئلة</span>' +
-              '<span class="bank-cta__meta">كل سؤال في صفحة · الإجابة وشرح المنصة</span>' +
+              '<span class="bank-cta__meta">كل سؤال في صفحة · الاختيارات وشرح الإجابة</span>' +
             '</span>' +
             '<span class="section-card__chevron">' + ICON_CHEVRON + '</span>' +
           '</a>' +
@@ -666,30 +616,30 @@
         '</a>';
     }).join("");
 
-    var isFile = location.protocol === "file:";
-    var playerBox = isFile
-      ? '<div class="player">' +
-          '<div class="player__fallback">' +
-            '<p>يوتيوب مش بيسمح بالتشغيل جوه صفحة مفتوحة من ملف على الجهاز. اتفرج على الفيديو من هنا.</p>' +
-            '<a class="btn btn--onDark" href="' + watchUrl(v.id) + '" target="_blank" rel="noopener noreferrer">' + ICON_LINK + '<span>المشاهدة على يوتيوب</span></a>' +
-          '</div>' +
-        '</div>'
-      : '<div class="player">' +
-          '<iframe src="' + embedUrl(v.id) + '" title="' + esc(v.title) + '" loading="eager" ' +
-            'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
-            'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>' +
+    var playerBox;
+    if (v.embed) {
+      playerBox = '<div class="player">' +
+          '<video controls playsinline preload="metadata" src="' + esc(v.embed) + '"></video>' +
         '</div>';
+    } else {
+      playerBox = '<div class="player player--ext">' +
+          '<div class="player__fallback">' +
+            '<p>الفيديو ده محمي وبيتشغّل من منصة الدكتور في الفيزياء.</p>' +
+            '<a class="btn btn--onDark" href="' + esc(v.ext || "#/") + '" target="_blank" rel="noopener noreferrer">' + ICON_LINK + '<span>فتح الفيديو على المنصة</span></a>' +
+          '</div>' +
+        '</div>';
+    }
 
     return '' +
       '<div class="stack">' +
         playerBox +
         '<div class="player-meta">' +
           '<h1 class="player-meta__title">' + esc(v.title) + '</h1>' +
-          '<div class="video-card__meta">' + ICON_CLOCK + '<span>' + esc(fmtDur(v.sec)) + '</span>' +
+          '<div class="video-card__meta">' + ICON_CLOCK + '<span>' + esc(fmtDur(v.sec) || "فيديو") + '</span>' +
             '<span>·</span><span>' + esc(hit.section.name) + '</span>' + sourceChip() + '</div>' +
           '<div class="player-meta__actions">' +
             '<a class="btn btn--primary" href="' + back + '">' + ICON_CHEVRON + '<span>رجوع للقائمة</span></a>' +
-            '<a class="btn btn--ghost" href="' + watchUrl(v.id) + '" target="_blank" rel="noopener noreferrer">' + ICON_LINK + '<span>العرض في يوتيوب</span></a>' +
+            (v.ext ? '<a class="btn btn--ghost" href="' + esc(v.ext) + '" target="_blank" rel="noopener noreferrer">' + ICON_LINK + '<span>فتح على المنصة</span></a>' : '') +
           '</div>' +
         '</div>' +
         (rest.length ? '<section class="mini"><div class="mini__head"><h2>باقي القسم</h2><span>' + rest.length + ' عنصر</span></div><div class="mini-list">' + restRows + '</div></section>' : '') +
@@ -1216,10 +1166,10 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=29", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=30", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=29", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=30", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1227,7 +1177,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=29", function () {
+          bankLoad("assets/bank.js?v=30", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
