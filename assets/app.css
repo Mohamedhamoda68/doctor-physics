@@ -2257,30 +2257,7 @@ body.route-home .app { padding: 0; max-width: none; }
 .backlink > svg { flex: 0 0 auto; }
 .backlink #back-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- مشغّل المنصة داخل التطبيق ---------- */
-.player--frame {
-  aspect-ratio: auto;
-  height: min(74vh, 620px);
-  background: var(--surface-2);
-}
-
-.player--frame iframe {
-  position: static;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-}
-
-.player-hint {
-  margin: var(--s3) 0 0;
-  font-size: var(--fs-sm);
-  color: var(--ink-3);
-  text-align: center;
-}
-
-.player-alt {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--s3);
+.player__note {
+  font-size: var(--fs-xs);
+  color: rgba(255, 255, 255, .6);
 }
