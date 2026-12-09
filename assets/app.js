@@ -453,11 +453,11 @@
             '</span>' +
             '<span class="section-card__chevron">' + ICON_CHEVRON + '</span>' +
           '</a>' +
-          '<a class="bank-cta" href="https://www.doctorinphysics.com/questions-bank/directories" target="_blank" rel="noopener noreferrer">' +
+          '<a class="bank-cta" href="#/b">' +
             '<span class="bank-cta__icon">' + ICON_ASK + '</span>' +
             '<span class="bank-cta__body">' +
               '<span class="bank-cta__title">بنك الأسئلة</span>' +
-              '<span class="bank-cta__meta">بتفتح على المنصة بحسابك — 16,632 سؤال</span>' +
+              '<span class="bank-cta__meta">16,654 سؤال · سؤال في صفحة مع إظهار الإجابة</span>' +
             '</span>' +
             '<span class="section-card__chevron">' + ICON_CHEVRON + '</span>' +
           '</a>' +
@@ -1154,6 +1154,55 @@
     });
   }
 
+  /* ---------- بنك الأسئلة (صور المنصة) ---------- */
+  function bankBooks() {
+    var secs = (window.DIP_BANK && window.DIP_BANK.sections) || [];
+    return secs.filter(function (s) { return s && s.id != null; });
+  }
+  function bankBook(id) {
+    var secs = bankBooks();
+    for (var i = 0; i < secs.length; i++) if (String(secs[i].id) === String(id)) return secs[i];
+    return null;
+  }
+  function viewBankBooks() {
+    var books = bankBooks();
+    var total = 0;
+    books.forEach(function (b) { total += (b.count || 0); });
+    var rows = books.map(function (b) {
+      var ready = b.questions && b.questions.length;
+      return '<a class="home-sec" href="' + (ready ? '#/q/' + b.id + '/1' : '#/b') + '">' +
+        '<span class="home-sec__body"><span class="home-sec__name">' + esc(b.name) + '</span>' +
+        '<span class="home-sec__meta">' + (b.count || 0) + ' سؤال' + (ready ? '' : ' · قيد التجهيز') + '</span></span>' +
+        '<span class="home-sec__chev">' + ICON_UP + '</span></a>';
+    }).join("");
+    return '<div class="stack"><p class="eyebrow">بنك الأسئلة</p><h1 class="pf-h1">الكتب</h1>' +
+      '<p class="pf-listhead">' + total + ' سؤال</p><div class="pf-list">' + rows + '</div>' + creditLine() + '</div>';
+  }
+  function viewBankQ(id, nStr) {
+    var b = bankBook(id);
+    if (!b) return viewNotFound();
+    var qs = b.questions || [];
+    if (!qs.length) return viewNotFound();
+    var n = Math.max(1, Math.min(parseInt(nStr, 10) || 1, qs.length));
+    var q = qs[n - 1];
+    var pct = Math.round(n / qs.length * 100);
+    var ans = "";
+    if (q.at) ans += '<p class="bank-ans__text">' + esc(q.at) + '</p>';
+    if (q.ai) ans += '<img class="bank-ans__img" src="' + esc(q.ai) + '" alt="إجابة السؤال" loading="lazy">';
+    if (q.au) ans += '<audio class="bank-ans__audio" controls preload="none" src="' + esc(q.au) + '"></audio>';
+    if (!ans) ans = '<p class="bank-ans__text">مفيش إجابة محفوظة للسؤال ده على المنصة.</p>';
+    var prev = n > 1 ? '<a class="bank-nav__btn" href="#/q/' + id + '/' + (n - 1) + '">السؤال السابق</a>' : '<span class="bank-nav__btn is-off">السؤال السابق</span>';
+    var next = n < qs.length ? '<a class="bank-nav__btn" href="#/q/' + id + '/' + (n + 1) + '">السؤال التالي</a>' : '<span class="bank-nav__btn is-off">السؤال التالي</span>';
+    return '<div class="stack">' +
+      '<p class="eyebrow">' + esc(b.name) + '</p>' +
+      '<div class="bank-prog"><span class="bank-prog__bar"><span style="width:' + pct + '%"></span></span><span class="bank-prog__n">' + n + ' / ' + qs.length + '</span></div>' +
+      '<div class="bank-q"><img class="bank-q__img" src="' + esc(q.img) + '" alt="السؤال ' + n + '" loading="eager" onerror="this.parentNode.classList.add(\'is-missing\')"><p class="bank-q__missing">الصورة مش متاحة</p></div>' +
+      '<button class="bank-btn bank-btn--primary" id="bank-reveal" type="button">إظهار الإجابة</button>' +
+      '<div class="bank-ans" id="bank-ans" hidden>' + ans + '</div>' +
+      '<div class="bank-nav">' + prev + next + '</div>' +
+      '</div>';
+  }
+
   function route() {
     var hash = (location.hash || "").replace(/^#\/?/, "");
     var parts = hash.split("/").filter(Boolean);
@@ -1186,6 +1235,17 @@
         backHref = "#/";
         backText = "الرئيسية";
       }
+    } else if (parts[0] === "b") {
+      html = viewBankBooks();
+      title = "بنك الأسئلة — " + DATA.app;
+      backHref = "#/";
+      backText = "الرئيسية";
+    } else if (parts[0] === "q" && parts[1]) {
+      var bk = bankBook(parts[1]);
+      html = viewBankQ(parts[1], parts[2]);
+      title = bk ? bk.name + " — " + DATA.app : DATA.app;
+      backHref = "#/b";
+      backText = "الكتب";
     } else if (parts[0] === "p" && parts[1]) {
       var ph = findItem("pdf", decodeURIComponent(parts[1]));
       html = viewPdf(decodeURIComponent(parts[1]));
@@ -1200,6 +1260,13 @@
     if (window.INK && !(parts[0] === "p" && parts[1])) window.INK.unmount();
     if (window.ZOOM) window.ZOOM.resetAll();
     appEl.innerHTML = html;
+    if (parts[0] === "q") {
+      var rb = document.getElementById("bank-reveal"), ab = document.getElementById("bank-ans");
+      if (rb && ab) rb.addEventListener("click", function () {
+        ab.hidden = !ab.hidden;
+        rb.textContent = ab.hidden ? "إظهار الإجابة" : "إخفاء الإجابة";
+      });
+    }
     restoreAnswers();
     if (parts[0] === "p" && parts[1]) {
       var ph2 = findItem("pdf", decodeURIComponent(parts[1]));
@@ -1216,10 +1283,12 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=48", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=49", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=48", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=49", function () { route(); });
+    } else if (parts[0] === "b" || parts[0] === "q") {
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=49", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1227,7 +1296,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=48", function () {
+          bankLoad("assets/bank.js?v=49", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
