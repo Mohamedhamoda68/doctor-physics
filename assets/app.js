@@ -276,12 +276,13 @@
   }
 
   function counts(section) {
-    var v = 0, p = 0, sec = 0;
+    var v = 0, p = 0, sec = 0, ex = 0;
     section.items.forEach(function (it) {
       if (it.type === "video") { v++; sec += (parseInt(it.sec, 10) || 0); }
       else if (it.type === "pdf") p++;
+      else if (it.type === "exam") ex++;
     });
-    return { videos: v, pdfs: p, sec: sec };
+    return { videos: v, pdfs: p, sec: sec, exams: ex };
   }
 
   function fmtTotal(sec) {
@@ -296,6 +297,7 @@
     var parts = [];
     if (c.videos) parts.push(c.videos + (c.videos === 1 ? " فيديو" : " فيديو"));
     if (c.pdfs) parts.push(c.pdfs + (c.pdfs === 1 ? " ورقة PDF" : " أوراق PDF"));
+    if (c.exams) parts.push(c.exams + (c.exams === 1 ? " امتحان" : " امتحانات"));
     if (c.sec) parts.push(fmtTotal(c.sec));
     return parts.join(" · ");
   }
@@ -390,16 +392,18 @@
       ? DATA.chapters
       : [{ name: "", units: DATA.sections }];
 
+    var gi = 0;
     var blocks = chapters.map(function (ch) {
       var units = ch.units || [];
       var rows = units.map(function (u) {
-        var idx = unitIndexByName(u.name);
+        var idx = gi++; if (idx < 0 || idx >= DATA.sections.length) idx = unitIndexByName(u.name);
         var sec = idx >= 0 ? DATA.sections[idx] : { items: [] };
         var c = counts(sec);
         var meta = [];
         if (sec.lectures) meta.push(sec.lectures + " محاضرة");
         if (c.videos) meta.push(c.videos + " فيديو");
         if (c.pdfs) meta.push(c.pdfs + " ورقة");
+        if (c.exams) meta.push(c.exams + " امتحان");
         var b = bankSectionByName(u.name);
         if (b && b.exams.length) meta.push(b.exams.length + " امتحان");
         if (!meta.length) meta.push("لسه فاضي");
@@ -424,7 +428,7 @@
     }).join("");
 
     var stats = [];
-    stats.push(chapters.length + " فصول");
+    stats.push(chapters.length + (chapters.length === 1 ? " باقة" : " باقات"));
     if (totalL) stats.push(totalL + " محاضرة");
     if (totalV) stats.push(totalV + " فيديو");
     if (totalP) stats.push(totalP + " ورقة PDF");
@@ -437,7 +441,7 @@
           '<p class="home-hero__body">' + esc(DATA.dedication || "") + '</p>' +
         '</section>' +
         '<div class="home-body">' +
-          '<h2 class="home-h">الفصول <span class="home-h__count">' + esc(stats.join(" · ")) + '</span></h2>' +
+          '<h2 class="home-h">الباقات <span class="home-h__count">' + esc(stats.join(" · ")) + '</span></h2>' +
           '<div class="home-secs">' + blocks + '</div>' +
           '<a class="bank-cta" href="#/bank">' +
             '<span class="bank-cta__icon">' + ICON_ASK + '</span>' +
@@ -517,7 +521,7 @@
     var pct = o.pct || 0;
     return '' +
       '<div class="pf-item pf-item--' + o.kind + '">' +
-        '<a class="pf-row" href="' + o.href + '">' +
+        '<a class="pf-row" href="' + o.href + '"' + (o.target ? ' target="' + o.target + '" rel="noopener noreferrer"' : '') + '>' +
           '<span class="pf-row__icon">' + o.icon + '</span>' +
           '<span class="pf-row__title">' + esc(o.title) + '</span>' +
           '<span class="pf-row__btn">' + o.btn + '</span>' +
@@ -556,15 +560,17 @@
 
     s.items.forEach(function (it, i) {
       var isVideo = it.type === "video";
+      var isExam = it.type === "exam";
       entries.push({
         o: typeof it.o === "number" ? it.o : 9000 + i,
         html: pfRow({
-          kind: isVideo ? "video" : "pdf",
-          href: itemHref(it),
-          title: isVideo ? it.title : it.name,
-          btn: isVideo ? "مشاهدة" : "فتح",
-          icon: isVideo ? ICON_PLAY : ICON_PDF,
-          pct: itemPct(idx, it)
+          kind: isExam ? "exam" : (isVideo ? "video" : "pdf"),
+          href: isExam ? (it.ext || "#") : itemHref(it),
+          target: isExam ? "_blank" : "",
+          title: isExam ? it.title : (isVideo ? it.title : it.name),
+          btn: isExam ? "على المنصة" : (isVideo ? "مشاهدة" : "فتح"),
+          icon: isExam ? ICON_ASK : (isVideo ? ICON_PLAY : ICON_PDF),
+          pct: isExam ? 0 : itemPct(idx, it)
         })
       });
     });
@@ -1200,10 +1206,10 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=41", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=42", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=41", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=42", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1211,7 +1217,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=41", function () {
+          bankLoad("assets/bank.js?v=42", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
