@@ -93,7 +93,7 @@
         return '<button type="button" class="ex-chip' + (i === 0 ? " is-on" : "") + '" data-t="' + t[0] + '">' + t[1] + "</button>";
       }).join("") + "</div>" +
       '<p class="ex-note">طريقة التصحيح: بعد كل سؤال بتظهر الإجابة الرسمية من المنصة، وأنت بتحدد إجابتك صح ولا غلط. مفيش اختيارات في البنك، فالتصحيح الآلي مش ممكن.</p>' +
-      '<button type="button" class="btn btn--brand ex-start" id="ex-start">ابدأ التدريب</button>' +
+      '<button type="button" class="btn btn--primary ex-start" id="ex-start">ابدأ التدريب</button>' +
       "</div>" + last + "</div>";
   }
 
@@ -103,7 +103,7 @@
     if (!st || !st.ids || !st.ids.length) {
       return '<div class="stack"><p class="eyebrow">تدريب</p><h1 class="pf-h1">مفيش تدريب شغّال</h1>' +
         '<p class="pf-listhead">ابدأ تدريب جديد من بنك الأسئلة.</p>' +
-        '<a class="btn btn--brand ex-start" href="#/exam">تدريب جديد</a></div>';
+        '<a class="btn btn--primary ex-start" href="#/exam">تدريب جديد</a></div>';
     }
     var qs = qsOf(st.book);
     if (!qs) {
@@ -121,7 +121,7 @@
       '<div class="bank-prog"><div class="bank-prog__bar"><span style="width:' + pct + '%"></span></div>' +
       '<span class="bank-prog__n">' + (i + 1) + "/" + st.ids.length + "</span></div>" +
       '<div class="bank-q">' + img + "</div>" +
-      '<button type="button" class="btn btn--brand ex-wide" id="ex-reveal">إظهار الإجابة</button>' +
+      '<button type="button" class="btn btn--primary ex-wide" id="ex-reveal">إظهار الإجابة</button>' +
       answerBlock(q || {}, true) +
       '<div class="ex-mark" id="ex-mark" hidden>' +
       '<button type="button" class="ex-mk ex-mk--ok" data-m="right">إجابتي صح</button>' +
@@ -136,7 +136,7 @@
     var st = getState();
     if (!st || !st.done) {
       return '<div class="stack"><p class="eyebrow">تدريب</p><h1 class="pf-h1">مفيش نتيجة</h1>' +
-        '<a class="btn btn--brand ex-start" href="#/exam">تدريب جديد</a></div>';
+        '<a class="btn btn--primary ex-start" href="#/exam">تدريب جديد</a></div>';
     }
     var total = st.ids.length;
     var right = 0, wrong = 0;
@@ -153,7 +153,7 @@
       '<div class="ex-score__cell"><b>' + skipped + '</b><span>مش متجاوب</span></div>' +
       '<div class="ex-score__cell"><b>' + (st.minutes ? fmt(st.spent) : "—") + "</b><span>الوقت</span></div>" +
       "</div>" +
-      (wrong ? '<a class="btn btn--brand ex-wide" href="#/exam/review">مراجعة الأسئلة الغلط (' + wrong + ")</a>" : "") +
+      (wrong ? '<a class="btn btn--primary ex-wide" href="#/exam/review">مراجعة الأسئلة الغلط (' + wrong + ")</a>" : "") +
       '<a class="btn ex-wide" href="#/exam">تدريب جديد</a>' +
       '<button type="button" class="ex-quit" id="ex-clear">مسح نتيجة التدريب</button>' +
       "</div>";
