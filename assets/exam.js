@@ -318,4 +318,7 @@
   }
 
   window.DIP_EXAM = { view: view, mount: mount, history: history };
+  if (/^#\/exam/.test(location.hash || "")) {
+    setTimeout(function () { window.dispatchEvent(new HashChangeEvent("hashchange")); }, 0);
+  }
 })();
