@@ -427,10 +427,12 @@
         '</section>';
     }).join("");
 
+    var totalEx = 0;
+    DATA.sections.forEach(function (s) { totalEx += counts(s).exams; });
     var stats = [];
-    stats.push(chapters.length + (chapters.length === 1 ? " باقة" : " باقات"));
     if (totalL) stats.push(totalL + " محاضرة");
     if (totalV) stats.push(totalV + " فيديو");
+    if (totalEx) stats.push(totalEx + " امتحان");
     if (totalP) stats.push(totalP + " ورقة PDF");
     if (qs) stats.push(qs + " سؤال");
 
@@ -441,7 +443,7 @@
           '<p class="home-hero__body">' + esc(DATA.dedication || "") + '</p>' +
         '</section>' +
         '<div class="home-body">' +
-          '<h2 class="home-h">الباقات <span class="home-h__count">' + esc(stats.join(" · ")) + '</span></h2>' +
+          '<h2 class="home-h">الأبواب <span class="home-h__count">' + esc(stats.join(" · ")) + '</span></h2>' +
           '<div class="home-secs">' + blocks + '</div>' +
           '<a class="bank-cta" href="https://www.doctorinphysics.com/my-exams/homeworks" target="_blank" rel="noopener noreferrer">' +
             '<span class="bank-cta__icon">' + ICON_ASK + '</span>' +
@@ -1214,10 +1216,10 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=43", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=44", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=43", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=44", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1225,7 +1227,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=43", function () {
+          bankLoad("assets/bank.js?v=44", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
