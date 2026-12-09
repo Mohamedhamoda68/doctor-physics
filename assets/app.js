@@ -1169,7 +1169,7 @@
     var total = 0;
     books.forEach(function (b) { total += (b.count || 0); });
     var rows = books.map(function (b) {
-      var ready = b.questions && b.questions.length;
+      var ready = (b.file || (b.questions && b.questions.length));
       return '<a class="home-sec" href="' + (ready ? '#/q/' + b.id + '/1' : '#/b') + '">' +
         '<span class="home-sec__body"><span class="home-sec__name">' + esc(b.name) + '</span>' +
         '<span class="home-sec__meta">' + (b.count || 0) + ' سؤال' + (ready ? '' : ' · قيد التجهيز') + '</span></span>' +
@@ -1178,10 +1178,16 @@
     return '<div class="stack"><p class="eyebrow">بنك الأسئلة</p><h1 class="pf-h1">الكتب</h1>' +
       '<p class="pf-listhead">' + total + ' سؤال</p><div class="pf-list">' + rows + '</div>' + creditLine() + '</div>';
   }
+  function bankQs(id) {
+    var g = (window.DIP_BANK_Q || {})[String(id)];
+    if (g) return g;
+    var b = bankBook(id);
+    return (b && b.questions) || null;
+  }
   function viewBankQ(id, nStr) {
     var b = bankBook(id);
     if (!b) return viewNotFound();
-    var qs = b.questions || [];
+    var qs = bankQs(id) || [];
     if (!qs.length) return viewNotFound();
     var n = Math.max(1, Math.min(parseInt(nStr, 10) || 1, qs.length));
     var q = qs[n - 1];
@@ -1283,12 +1289,12 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=50", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=51", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=50", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=51", function () { route(); });
     } else if (parts[0] === "b" || parts[0] === "q") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=50", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=51", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1296,7 +1302,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=50", function () {
+          bankLoad("assets/bank.js?v=51", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
