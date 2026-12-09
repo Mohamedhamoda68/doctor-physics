@@ -146,7 +146,7 @@
     var b = book(st.book);
     return '<div class="stack">' +
       '<p class="eyebrow">نتيجة التدريب</p><h1 class="pf-h1">' + right + " من " + total + "</h1>" +
-      '<p class="pf-listhead">' + esc(b ? b.name : "") + " · نسبة " + pct + "%</p>" +
+      '<p class="pf-listhead">' + esc(st.bookName || (b ? b.name : "")) + " · نسبة " + pct + "%</p>" +
       '<div class="ex-score">' +
       '<div class="ex-score__cell"><b>' + right + '</b><span>صح</span></div>' +
       '<div class="ex-score__cell"><b>' + wrong + '</b><span>غلط</span></div>' +
@@ -163,7 +163,8 @@
   function viewReview() {
     var st = getState();
     if (!st || !st.done) return viewResult();
-    var qs = qsOf(st.book) || [];
+    var qs = qsOf(st.book);
+    if (!qs) return '<div class="stack"><p class="eyebrow">مراجعة</p><h1 class="pf-h1">بيتم تحميل الأسئلة…</h1></div>';
     var rows = st.ids.map(function (qid, i) {
       if (st.marks[i] !== "wrong") return "";
       var q = qs[qid] || {};
@@ -209,7 +210,9 @@
         var t = pool[j]; pool[j] = pool[k]; pool[k] = t;
       }
       var ids = pool.slice(0, Math.min(count, pool.length));
+      var bkName = (book(bookId) || {}).name || "";
       setState({
+        bookName: bkName,
         book: String(bookId),
         ids: ids,
         idx: 0,
@@ -228,6 +231,10 @@
   function mount(appEl) {
     var hash = (location.hash || "").replace(/^#\/?/, "").split("/");
     var sub = hash[1];
+    var st0 = getState();
+    if (sub && st0 && st0.ids && !qsOf(st0.book)) {
+      loadBook(st0.book, function () { rerender(); });
+    }
 
     if (sub === "run") {
       var st = getState();
