@@ -254,7 +254,9 @@
         if (!b) return;
         var s = getState();
         if (!s) return;
-        s.marks[s.idx] = b.getAttribute("data-m");
+        var _m = b.getAttribute("data-m");
+        s.marks[s.idx] = _m;
+        if (_m === "wrong") addWrong(s.book, s.ids[s.idx]); else dropWrong(s.book, s.ids[s.idx]);
         s.idx = s.idx + 1;
         if (s.idx >= s.ids.length) {
           s.done = true;
@@ -332,7 +334,154 @@
     }
   }
 
-  window.DIP_EXAM = { view: view, mount: mount, history: history };
+
+  /* ---------- الأسئلة الخاطئة / تدريباتي / المذكرات ---------- */
+  var KEY_WRONG = "dip.wrong", KEY_NOTES = "dip.notes";
+  function readJSON(k, d) {
+    try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; }
+  }
+  function wrongs() { return readJSON(KEY_WRONG, []); }
+  function saveWrongs(w) { localStorage.setItem(KEY_WRONG, JSON.stringify(w.slice(0, 300))); }
+  function addWrong(b, q) {
+    var w = wrongs(), hit = -1;
+    for (var i = 0; i < w.length; i++) if (String(w[i].b) === String(b) && w[i].q === q) hit = i;
+    if (hit < 0) w.unshift({ b: String(b), q: q, ts: Date.now() });
+    else { w[hit].ts = Date.now(); w[hit].n = (w[hit].n || 1) + 1; }
+    saveWrongs(w);
+  }
+  function dropWrong(b, q) {
+    saveWrongs(wrongs().filter(function (x) { return !(String(x.b) === String(b) && x.q === q); }));
+  }
+
+  function viewWrong() {
+    var w = wrongs();
+    if (!w.length) {
+      return '<div class="stack"><p class="eyebrow">الأسئلة الخاطئة</p><h1 class="pf-h1">مفيش أسئلة غلط</h1>' +
+        '<p class="pf-listhead">كل سؤال تغلط فيه في التدريب بيتجمع هنا تلقائيًا.</p>' +
+        '<a class="btn btn--primary ex-wide" href="#/exam">ابدأ تدريب</a></div>';
+    }
+    var byBook = {}, order = [];
+    w.forEach(function (x) {
+      if (!byBook[x.b]) { byBook[x.b] = []; order.push(x.b); }
+      byBook[x.b].push(x);
+    });
+    var out = '<div class="stack"><p class="eyebrow">الأسئلة الخاطئة</p><h1 class="pf-h1">' + w.length + ' سؤال</h1>' +
+      '<p class="pf-listhead">بيتجمع تلقائيًا من كل تدريب عملته ومحفوظ في المتصفح</p>';
+    order.forEach(function (bid) {
+      var bk = book(bid), qs = qsOf(bid);
+      out += '<p class="ex-rev__h">' + esc(bk ? bk.name : bid) + " — " + byBook[bid].length + "</p>";
+      byBook[bid].forEach(function (x) {
+        var q = qs ? qs[x.q] : null;
+        var img = q && q.img
+          ? '<img class="bank-q__img" src="' + esc(q.img) + '" alt="السؤال" loading="lazy">'
+          : '<p class="bank-q__missing">' + (qs ? "الصورة مش متاحة على المنصة للسؤال ده" : "بيتم التحميل…") + "</p>";
+        out += '<div class="ex-rev"><div class="bank-q">' + img + "</div>" + (q ? answerBlock(q, false) : "") +
+          '<button type="button" class="ex-quit" data-drop="' + esc(x.b) + ":" + x.q + '">شيله من القائمة</button></div>';
+      });
+    });
+    return out + "</div>";
+  }
+
+  function viewTrainings() {
+    var h = history();
+    if (!h.length) {
+      return '<div class="stack"><p class="eyebrow">تدريباتي</p><h1 class="pf-h1">مفيش تدريبات لسه</h1>' +
+        '<p class="pf-listhead">كل تدريب تخلصه بيتسجل هنا بنتيجته.</p>' +
+        '<a class="btn btn--primary ex-wide" href="#/exam">ابدأ تدريب</a></div>';
+    }
+    var rows = h.map(function (r) {
+      var pct = r.total ? Math.round((r.right / r.total) * 100) : 0;
+      return '<div class="ex-row"><span class="ex-row__b">' + esc(r.bookName) + "</span>" +
+        '<span class="ex-row__s">' + r.right + "/" + r.total + " · " + pct + "%</span>" +
+        '<span class="ex-row__d">' + esc(r.date) + "</span></div>";
+    }).join("");
+    return '<div class="stack"><p class="eyebrow">تدريباتي</p><h1 class="pf-h1">' + h.length + ' تدريب</h1>' +
+      '<p class="pf-listhead">نتايج التدريبات اللي عملتها جوه التطبيق</p>' +
+      '<div class="ex-list">' + rows + "</div>" +
+      '<button type="button" class="ex-quit" id="tr-clear">مسح السجل</button>' +
+      '<a class="btn btn--primary ex-wide" href="#/exam">تدريب جديد</a></div>';
+  }
+
+  function notesMap() { return readJSON(KEY_NOTES, {}); }
+
+  function viewNotes() {
+    var d = window.DIP_DATA || {}, chs = d.chapters || [];
+    var opts = [];
+    chs.forEach(function (c, ci) {
+      (c.units || []).forEach(function (u, ui) {
+        opts.push([ci + "-" + ui, (c.name || "") + " — " + (u.name || "")]);
+      });
+    });
+    if (!opts.length) return '<div class="stack"><p class="eyebrow">المذكرات</p><h1 class="pf-h1">مفيش محاضرات</h1></div>';
+    var sel = localStorage.getItem("dip.notes.sel");
+    var found = opts.some(function (o) { return o[0] === sel; });
+    if (!found) sel = opts[0][0];
+    var m = notesMap();
+    var txt = m[sel] || "";
+    var count = Object.keys(m).filter(function (k) { return (m[k] || "").trim(); }).length;
+    return '<div class="stack"><p class="eyebrow">المذكرات</p><h1 class="pf-h1">مذكراتي</h1>' +
+      '<p class="pf-listhead">' + count + ' محاضرة فيها ملاحظات — بتتحفظ في المتصفح على جهازك</p>' +
+      '<div class="ex-card"><select id="nt-sel" class="ex-sel">' +
+      opts.map(function (o) {
+        return '<option value="' + esc(o[0]) + '"' + (o[0] === sel ? " selected" : "") + ">" + esc(o[1]) + "</option>";
+      }).join("") + "</select>" +
+      '<textarea id="nt-txt" class="ex-note-input" rows="10" placeholder="اكتب ملاحظاتك على المحاضرة…">' + esc(txt) + "</textarea>" +
+      '<p class="ex-saved" id="nt-saved"></p></div></div>';
+  }
+
+  function viewExtra(name) {
+    if (name === "wrong") return viewWrong();
+    if (name === "trainings") return viewTrainings();
+    if (name === "notes") return viewNotes();
+    return "";
+  }
+
+  function mountExtra(name, appEl) {
+    if (name === "wrong") {
+      var w = wrongs(), seen = {};
+      w.forEach(function (x) {
+        if (!seen[x.b] && !qsOf(x.b)) { seen[x.b] = 1; loadBook(x.b, function () { rerender(); }); }
+      });
+      appEl.querySelectorAll("[data-drop]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var p = btn.getAttribute("data-drop").split(":");
+          dropWrong(p[0], parseInt(p[1], 10));
+          rerender();
+        });
+      });
+      return;
+    }
+    if (name === "trainings") {
+      var clr = appEl.querySelector("#tr-clear");
+      if (clr) clr.addEventListener("click", function () {
+        if (!confirm("تمسح سجل التدريبات كله؟")) return;
+        localStorage.removeItem("dip.exam.results");
+        rerender();
+      });
+      return;
+    }
+    if (name === "notes") {
+      var sel = appEl.querySelector("#nt-sel"), ta = appEl.querySelector("#nt-txt"), saved = appEl.querySelector("#nt-saved");
+      if (sel) sel.addEventListener("change", function () {
+        localStorage.setItem("dip.notes.sel", sel.value);
+        rerender();
+      });
+      if (ta) {
+        var t = null;
+        ta.addEventListener("input", function () {
+          clearTimeout(t);
+          t = setTimeout(function () {
+            var m = notesMap();
+            m[sel ? sel.value : ""] = ta.value;
+            localStorage.setItem(KEY_NOTES, JSON.stringify(m));
+            if (saved) { saved.textContent = "اتحفظ ✓"; }
+          }, 400);
+        });
+      }
+    }
+  }
+
+  window.DIP_EXAM = { view: view, mount: mount, history: history, viewExtra: viewExtra, mountExtra: mountExtra };
   if (/^#\/exam/.test(location.hash || "")) {
     setTimeout(function () { window.dispatchEvent(new HashChangeEvent("hashchange")); }, 0);
   }

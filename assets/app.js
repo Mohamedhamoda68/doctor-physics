@@ -1260,6 +1260,11 @@
       title = ph ? ph.item.name + " — " + DATA.app : DATA.app;
       backHref = ph ? "#/s/" + ph.index : "#/";
       backText = "القائمة";
+    } else if ((parts[0] === "wrong" || parts[0] === "trainings" || parts[0] === "notes") && window.DIP_EXAM) {
+      html = window.DIP_EXAM.viewExtra(parts[0]);
+      title = (parts[0] === "wrong" ? "الأسئلة الخاطئة" : parts[0] === "trainings" ? "تدريباتي" : "المذكرات") + " — " + DATA.app;
+      backHref = "#/";
+      backText = "الرئيسية";
     } else if (parts[0] === "exam" && window.DIP_EXAM) {
       html = window.DIP_EXAM.view(parts[1]);
       title = "تدريب — " + DATA.app;
@@ -1281,6 +1286,7 @@
       });
     }
     if (parts[0] === "exam" && window.DIP_EXAM) window.DIP_EXAM.mount(appEl);
+    if (window.DIP_EXAM && (parts[0] === "wrong" || parts[0] === "trainings" || parts[0] === "notes")) window.DIP_EXAM.mountExtra(parts[0], appEl);
     restoreAnswers();
     if (parts[0] === "p" && parts[1]) {
       var ph2 = findItem("pdf", decodeURIComponent(parts[1]));
@@ -1297,12 +1303,12 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=64", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=65", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=64", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=65", function () { route(); });
     } else if (parts[0] === "b" || parts[0] === "q") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=64", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=65", function () { route(); });
       else if (parts[0] === "q" && parts[1] && !bankQs(parts[1])) {
         bankLoad("assets/bank-" + parts[1] + ".js?v=" + (window.DIP_VER || 1), function () { route(); });
       }
@@ -1313,7 +1319,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=64", function () {
+          bankLoad("assets/bank.js?v=65", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
