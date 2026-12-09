@@ -22,16 +22,16 @@ def mb(v):
     except Exception: return 0.0
 
 def render(pdf, s):
-    tmp="/tmp/rp/"+s; os.makedirs(tmp, exist_ok=True)
-    subprocess.run(["pdftoppm","-scale-to-x","1600","-scale-to-y","-1","-png",pdf,os.path.join(tmp,"p")],check=True)
-    pages=sorted(f for f in os.listdir(tmp) if f.endswith(".png")); n=0
+    tmp="/tmp/rp/"+s; subprocess.run(["rm","-rf",tmp]); os.makedirs(tmp, exist_ok=True)
+    subprocess.run(["pdftoppm","-scale-to-x","1500","-scale-to-y","-1","-jpeg","-jpegopt","quality=88",pdf,os.path.join(tmp,"p")],check=True)
+    pages=sorted(f for f in os.listdir(tmp) if f.endswith(".jpg"))
     for i,f in enumerate(pages,1):
         out=os.path.join(OUT,"%s-p-%d.js"%(s,i))
         if not os.path.exists(out):
             im=Image.open(os.path.join(tmp,f)).convert("RGB")
-            buf=io.BytesIO(); im.save(buf,"WEBP",quality=Q,method=6)
+            buf=io.BytesIO(); im.save(buf,"WEBP",quality=68,method=4)
             open(out,"w").write('window.DIP_PAGES=window.DIP_PAGES||{};window.DIP_PAGES[%s]="data:image/webp;base64,%s";\n'%(json.dumps("%s|%d"%(s,i)), base64.b64encode(buf.getvalue()).decode()))
-        n+=1; os.remove(os.path.join(tmp,f))
+        os.remove(os.path.join(tmp,f))
     os.rmdir(tmp); return len(pages)
 
 def do_render(ids):
