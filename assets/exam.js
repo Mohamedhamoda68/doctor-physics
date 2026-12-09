@@ -23,6 +23,13 @@
     var all = window.DIP_BANK_Q || {};
     return all[String(id)] || null;
   }
+  function ensureBank(cb) {
+    if (window.DIP_BANK) return cb();
+    var s = document.createElement("script");
+    s.src = "assets/bank.js?v=" + (window.DIP_VER || 1);
+    s.onload = function () { cb(); };
+    document.head.appendChild(s);
+  }
   function loadBook(id, cb) {
     if (qsOf(id)) return cb();
     var s = document.createElement("script");
@@ -291,6 +298,7 @@
     if (window.__dipExamTimer) { clearInterval(window.__dipExamTimer); window.__dipExamTimer = null; }
 
     if (!sub) {
+      if (!window.DIP_BANK) { ensureBank(function () { rerender(); }); return; }
       var sel = appEl.querySelector("#ex-book");
       var count = 10, minutes = 0;
       chipGroup(appEl.querySelector("#ex-count"), "data-n", function (v) { count = parseInt(v, 10) || 10; });
