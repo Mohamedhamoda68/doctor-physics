@@ -65,6 +65,11 @@
   function rerender() {
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   }
+  var KEY_SKIP = "dip.exam.skipNoImg";
+  function skipNoImg() { var v = localStorage.getItem(KEY_SKIP); return v === null ? true : v === "1"; }
+  function setSkipNoImg(v) { localStorage.setItem(KEY_SKIP, v ? "1" : "0"); }
+  function countNoImg(qs) { var n = 0; for (var i = 0; i < (qs ? qs.length : 0); i++) if (!qs[i].img) n++; return n; }
+
   function fmt(sec) {
     sec = Math.max(0, Math.round(sec));
     var m = Math.floor(sec / 60), s = sec % 60;
@@ -95,6 +100,8 @@
       '<div class="ex-card">' +
       '<label class="ex-lab" for="ex-book">الكتاب</label>' +
       '<select id="ex-book" class="ex-sel">' + opts + "</select>" +
+      '<p class="ex-avail" id="ex-avail">بيتم حساب أسئلة الكتاب…</p>' +
+      '<label class="ex-check"><input type="checkbox" id="ex-skip"' + (skipNoImg() ? " checked" : "") + '> <span>استبعد الأسئلة اللي من غير صورة</span></label>' +
       '<p class="ex-lab">عدد الأسئلة</p><div class="ex-chips" id="ex-count">' +
       [5, 10, 20, 30].map(function (n, i) {
         return '<button type="button" class="ex-chip' + (i === 1 ? " is-on" : "") + '" data-n="' + n + '">' + n + "</button>";
@@ -214,8 +221,13 @@
         alert("مش قادر أحمّل أسئلة الكتاب ده. جرّب كتاب تاني.");
         return;
       }
+      var skip = skipNoImg();
       var pool = [];
-      for (var i = 0; i < qs.length; i++) pool.push(i);
+      for (var i = 0; i < qs.length; i++) { if (skip && !qs[i].img) continue; pool.push(i); }
+      if (!pool.length) {
+        alert("كل أسئلة الكتاب ده من غير صور. شيل علامة «استبعد الأسئلة اللي من غير صورة» أو اختار كتاب تاني.");
+        return;
+      }
       for (var j = pool.length - 1; j > 0; j--) {
         var k = Math.floor(Math.random() * (j + 1));
         var t = pool[j]; pool[j] = pool[k]; pool[k] = t;
@@ -323,6 +335,27 @@
       var count = 10, minutes = 0;
       chipGroup(appEl.querySelector("#ex-count"), "data-n", function (v) { count = parseInt(v, 10) || 10; });
       chipGroup(appEl.querySelector("#ex-time"), "data-t", function (v) { minutes = parseInt(v, 10) || 0; });
+      var availEl = appEl.querySelector("#ex-avail");
+      var skipEl = appEl.querySelector("#ex-skip");
+      var refreshAvail = function () {
+        var bid = sel ? sel.value : (books()[0] && books()[0].id);
+        if (!bid) { if (availEl) availEl.textContent = "مفيش كتب متاحة."; return; }
+        var qs = qsOf(bid);
+        if (!qs) {
+          if (availEl) availEl.textContent = "بيتم تحميل أسئلة الكتاب…";
+          loadBook(bid, function () { refreshAvail(); });
+          return;
+        }
+        var noimg = countNoImg(qs);
+        var usable = (skipEl && skipEl.checked) ? qs.length - noimg : qs.length;
+        if (availEl) {
+          availEl.textContent = "المتاح في الكتاب ده: " + qs.length + " سؤال، منهم " + noimg +
+            " من غير صورة — التدريب بيستخدم " + usable;
+        }
+      };
+      if (sel) sel.addEventListener("change", refreshAvail);
+      if (skipEl) skipEl.addEventListener("change", function () { setSkipNoImg(skipEl.checked); refreshAvail(); });
+      refreshAvail();
       var btn = appEl.querySelector("#ex-start");
       if (btn) btn.addEventListener("click", function () {
         var id = sel ? sel.value : (books()[0] && books()[0].id);
