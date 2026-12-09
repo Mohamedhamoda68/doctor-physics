@@ -2469,3 +2469,4 @@ html[data-theme="dark"] .pf-row { background: transparent; }
 .ex-last{margin-top:18px}
 .ex-last__h{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--ink-2)}
 .ex-last__row{margin:0;font-size:14px;color:var(--ink-3)}
+.ex-run [hidden], .ex-card [hidden], .ex-rev [hidden] { display: none !important; }
