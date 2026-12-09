@@ -2260,8 +2260,14 @@ body.route-home .app { padding: 0; max-width: none; }
 /* ---------- مشغّل المنصة داخل التطبيق ---------- */
 .player--frame {
   aspect-ratio: auto;
-  height: min(74vh, 620px);
-  background: var(--surface-2);
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  height: 76vh;
+  background: #000;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
 }
 
 .player--frame iframe {
@@ -2273,14 +2279,20 @@ body.route-home .app { padding: 0; max-width: none; }
 }
 
 .player-hint {
-  margin: var(--s3) 0 0;
-  font-size: var(--fs-sm);
+  margin: var(--s2) 0 0;
+  font-size: var(--fs-xs);
   color: var(--ink-3);
   text-align: center;
 }
 
 .player-alt {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--s3);
+  margin: var(--s2) 0 0;
+  text-align: center;
+}
+
+.player-alt__link {
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

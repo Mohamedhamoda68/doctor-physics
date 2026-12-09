@@ -629,9 +629,7 @@
             'referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>' +
         '</div>' +
         '<p class="player-hint">المحاضرة دي بتتشغّل بمشغّل المنصة بجلسة حسابك. لو طلب تسجيل دخول جوه الفريم، سجّل مرة واحدة.</p>' +
-        '<div class="player-alt">' +
-          '<a class="btn btn--ghost" href="' + esc(v.ext) + '" target="_blank" rel="noopener noreferrer">' + ICON_LINK + '<span>فتح في تاب جديد</span></a>' +
-        '</div>';
+        '<p class="player-alt"><a class="player-alt__link" href="' + esc(v.ext) + '" target="_blank" rel="noopener noreferrer">فتح في تاب جديد</a></p>';
     } else {
       playerBox = '<div class="player player--ext">' +
           '<div class="player__fallback">' +
@@ -1177,10 +1175,10 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=37", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=38", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=37", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=38", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1188,7 +1186,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=37", function () {
+          bankLoad("assets/bank.js?v=38", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
