@@ -215,6 +215,27 @@
   "use strict";
 
   var DATA = window.DIP_DATA || { app: "الدكتور في الفيزياء", dedication: "", source: "", sections: [] };
+  /* الفصول -> الأبواب: كل باب بيبقى سكشن داخلي */
+  (function buildSections() {
+    if (DATA.chapters && DATA.chapters.length) {
+      var flat = [];
+      DATA.chapters.forEach(function (ch) {
+        (ch.units || []).forEach(function (u) {
+          flat.push({ name: u.name, chapter: ch.name, items: u.items || [], lectures: u.lectures || 0 });
+        });
+      });
+      DATA.sections = flat;
+    }
+    if (!DATA.sections) DATA.sections = [];
+  })();
+
+  function unitIndexByName(name) {
+    for (var i = 0; i < DATA.sections.length; i++) {
+      if (String(DATA.sections[i].name) === String(name)) return i;
+    }
+    return -1;
+  }
+
   var appEl = document.getElementById("app");
   var backEl = document.getElementById("back");
   var backLabel = document.getElementById("back-label");
@@ -359,75 +380,68 @@
       var c = counts(s);
       totalV += c.videos; totalP += c.pdfs; totalL += (s.lectures || 0);
     });
-    var exams = 0, qs = 0;
+    var qs = 0;
     DATA.sections.forEach(function (s) {
       var b = bankSectionByName(s.name);
-      if (b) b.exams.forEach(function (e) { exams++; qs += (e.count || 0); });
+      if (b) b.exams.forEach(function (e) { qs += (e.count || 0); });
     });
 
-    var cards = DATA.sections.map(function (s, i) {
-      var c = counts(s);
-      var meta = [];
-      if (s.lectures) meta.push(s.lectures + " محاضرة");
-      if (c.videos) meta.push(c.videos + " فيديو");
-      if (c.pdfs) meta.push(c.pdfs + " ورقة");
-      var b = bankSectionByName(s.name);
-      if (b && b.exams.length) meta.push(b.exams.length + " امتحان");
+    var chapters = (DATA.chapters && DATA.chapters.length)
+      ? DATA.chapters
+      : [{ name: "", units: DATA.sections }];
+
+    var blocks = chapters.map(function (ch) {
+      var units = ch.units || [];
+      var rows = units.map(function (u) {
+        var idx = unitIndexByName(u.name);
+        var sec = idx >= 0 ? DATA.sections[idx] : { items: [] };
+        var c = counts(sec);
+        var meta = [];
+        if (sec.lectures) meta.push(sec.lectures + " محاضرة");
+        if (c.videos) meta.push(c.videos + " فيديو");
+        if (c.pdfs) meta.push(c.pdfs + " ورقة");
+        var b = bankSectionByName(u.name);
+        if (b && b.exams.length) meta.push(b.exams.length + " امتحان");
+        if (!meta.length) meta.push("هيتملى قريب");
+        return '' +
+          '<a class="home-sec" href="#/s/' + idx + '">' +
+            '<span class="home-sec__body">' +
+              '<span class="home-sec__name">' + esc(u.name) + '</span>' +
+              '<span class="home-sec__meta">' + esc(meta.join(" · ")) + '</span>' +
+            '</span>' +
+            '<span class="home-sec__chev">' + ICON_UP + '</span>' +
+          '</a>';
+      }).join("");
+
+      var empty = units.length ? "" :
+        '<p class="chapter__empty">' + esc(ch.note || "المحتوى هيتملى أول ما ينزل.") + '</p>';
+
       return '' +
-        '<a class="home-sec" href="#/s/' + i + '">' +
-          '<span class="home-sec__body">' +
-            '<span class="home-sec__name">' + esc(s.name) + '</span>' +
-            '<span class="home-sec__meta">' + esc(meta.join(" · ")) + '</span>' +
-          '</span>' +
-          '<span class="home-sec__chev">' + ICON_UP + '</span>' +
-        '</a>';
+        '<section class="chapter">' +
+          '<h2 class="chapter__name">' + esc(ch.name) + '</h2>' +
+          (units.length ? '<div class="chapter__units">' + rows + '</div>' : empty) +
+        '</section>';
     }).join("");
 
     var stats = [];
-    stats.push(DATA.sections.length + " دورة");
+    stats.push(chapters.filter(function (c) { return (c.units || []).length; }).length + " فصول");
     if (totalL) stats.push(totalL + " محاضرة");
     if (totalV) stats.push(totalV + " فيديو");
     if (totalP) stats.push(totalP + " ورقة PDF");
     if (qs) stats.push(qs + " سؤال");
-
-    function incRow(txt, extra) {
-      return '<li class="home-inc__row' + (extra ? ' home-inc__row--extra" hidden' : '"') + '>' +
-          '<span class="home-inc__check">' + ICON_CHECK + '</span>' +
-          '<span class="home-inc__txt">' + esc(txt) + '</span>' +
-        '</li>';
-    }
-
-    var inc = [];
-    if (totalV) inc.push(totalV + " فيديو شرح على المنصة");
-    if (totalP) inc.push(totalP + " ورقة PDF بملاحظات المحاضرات");
-    if (qs) inc.push(qs + " سؤال في بنك الأسئلة بشرح الإجابة");
-    inc.push("قلم للتعليق والكتابة على صفحات PDF");
 
     return '' +
       '<div class="home">' +
         '<section class="home-hero">' +
           '<h1 class="home-hero__title">' + esc(DATA.app) + '</h1>' +
           '<p class="home-hero__body">' + esc(DATA.dedication || "") + '</p>' +
-          '<a class="home-cover" href="#/s/0" aria-label="الدورات">' +
-            (window.DIP_COVER
-              ? '<img src="' + window.DIP_COVER + '" alt="' + esc(DATA.app) + '" decoding="async">'
-              : '<span class="home-cover__ph">' +
-                  '<span class="home-cover__ph-name">' + esc(DATA.app) + '</span>' +
-                  '<span class="home-cover__ph-sub">فيزياء · فيزياء حديثة</span>' +
-                '</span>') +
-          '</a>' +
         '</section>' +
         '<div class="home-body">' +
           '<div class="home-cta">' +
-            '<a class="home-start" href="#/s/0">ابدأ من أول دورة</a>' +
             '<p class="home-sub">' + esc(stats.join(" · ")) + '</p>' +
           '</div>' +
-          '<div class="home-inc">' +
-            '<h3 class="home-inc__head">اللي جوه التطبيق:</h3>' +
-            '<ul class="home-inc__list">' + inc.map(function (t) { return incRow(t, false); }).join("") + '</ul>' +
-          '</div>' +
-          '<h2 class="home-h">الدورات</h2>' +
-          '<div class="home-secs">' + cards + '</div>' +
+          '<h2 class="home-h">الفصول</h2>' +
+          '<div class="home-secs">' + blocks + '</div>' +
           '<a class="bank-cta" href="#/bank">' +
             '<span class="bank-cta__icon">' + ICON_ASK + '</span>' +
             '<span class="bank-cta__body">' +
@@ -581,8 +595,22 @@
     var meta = metaLine(s);
     if (bsec && bsec.exams.length) meta += " · " + bsec.exams.length + " امتحان";
 
+    if (!rows) {
+      return '' +
+        '<div class="stack">' +
+          (s.chapter ? '<p class="eyebrow">' + esc(s.chapter) + '</p>' : '') +
+          '<h1 class="pf-h1">' + esc(s.name) + '</h1>' +
+          '<div class="empty">' +
+            '<p>الباب ده لسه مفيش فيه محاضرات منزّلة.</p>' +
+            '<p class="empty__note">هيتملى أول ما المستر ينزل المحاضرات والملفات، وهيظهر هنا لوحده.</p>' +
+            '<p><a class="btn btn--primary" href="#/">رجوع للفصول</a></p>' +
+          '</div>' +
+        '</div>';
+    }
+
     return '' +
       '<div class="stack">' +
+        (s.chapter ? '<p class="eyebrow">' + esc(s.chapter) + '</p>' : '') +
         '<h1 class="pf-h1">' + esc(s.name) + '</h1>' +
         '<p class="pf-listhead">الدروس</p>' +
         '<section class="pf-hero">' +
@@ -1175,10 +1203,10 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=38", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=39", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=38", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=39", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1186,7 +1214,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=38", function () {
+          bankLoad("assets/bank.js?v=39", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });

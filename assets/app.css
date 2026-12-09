@@ -2296,3 +2296,35 @@ body.route-home .app { padding: 0; max-width: none; }
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ---------- الفصول ---------- */
+.chapter { margin-bottom: var(--s6); }
+
+.chapter__name {
+  margin: 0 0 var(--s3);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chapter__units {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.chapter__empty {
+  margin: 0;
+  padding: var(--s4);
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.empty__note {
+  font-size: var(--fs-sm);
+  color: var(--ink-3);
+}
