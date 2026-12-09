@@ -1289,12 +1289,12 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=54", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=55", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=54", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=55", function () { route(); });
     } else if (parts[0] === "b" || parts[0] === "q") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=54", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=55", function () { route(); });
       else if (parts[0] === "q" && parts[1] && !bankQs(parts[1])) {
         bankLoad("assets/bank-" + parts[1] + ".js?v=" + (window.DIP_VER || 1), function () { route(); });
       }
@@ -1305,7 +1305,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=54", function () {
+          bankLoad("assets/bank.js?v=55", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
@@ -1317,6 +1317,36 @@
       }
     }
   }
+
+  /* ---------- الوضع الليلي ---------- */
+  var THEME_KEY = "dip.theme";
+  var ICON_MOON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg>';
+  var ICON_SUN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>';
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    var b = document.getElementById("theme-toggle");
+    if (b) {
+      b.innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
+      b.setAttribute("aria-label", t === "dark" ? "الوضع النهاري" : "الوضع الليلي");
+      b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+    }
+  }
+  function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+    var sysDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    applyTheme(saved || (sysDark ? "dark" : "light"));
+    var b = document.getElementById("theme-toggle");
+    if (b && !b.__wired) {
+      b.__wired = true;
+      b.addEventListener("click", function () {
+        var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+        applyTheme(next);
+      });
+    }
+  }
+  initTheme();
 
   window.addEventListener("hashchange", route);
   route();

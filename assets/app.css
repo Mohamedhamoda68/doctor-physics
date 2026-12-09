@@ -2350,3 +2350,52 @@ body.route-home .app { padding: 0; max-width: none; }
 .bank-ans__text{font-size:15px;line-height:1.9;white-space:pre-wrap;margin:0}
 .bank-ans__img{display:block;width:100%;height:auto;border-radius:10px;margin-top:10px}
 .bank-ans__audio{width:100%;margin-top:10px}
+
+/* ---------- زر الوضع الليلي ---------- */
+.topbar__right { display: flex; align-items: center; gap: 10px; }
+.theme-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2);
+  cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+.theme-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+.theme-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- الوضع الليلي ---------- */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:         #0d1211;
+  --surface:    #151c1b;
+  --surface-2:  #1a2221;
+  --ink:        #e7ece9;
+  --ink-2:      #a9b6b1;
+  --ink-3:      #7d8a86;
+  --line:       #26302e;
+  --line-2:     #33403d;
+  --brand:      #3fbfa6;
+  --brand-2:    #2fa38d;
+  --brand-tint: #12241f;
+  --accent:     #d9b168;
+  --accent-tint:#2a2317;
+  --violet:     #a78bfa;
+  --violet-700: #8b5cf6;
+  --violet-100: #241d3a;
+  --pf-500:     #a78bfa;
+  --pf-600:     #8b5cf6;
+  --pf-700:     #7c3aed;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.45);
+  --shadow-2: 0 1px 2px rgba(0,0,0,.45), 0 10px 26px -12px rgba(0,0,0,.75);
+}
+html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+html[data-theme="dark"] .topbar { background: rgba(13,18,17,.9); }
+html[data-theme="dark"] .section-card { background: linear-gradient(180deg, #1b1730 0%, #151c1b 62%); border-color: var(--line); }
+html[data-theme="dark"] .bank-result { background: radial-gradient(120% 100% at 50% 0%, #241d3a 0%, #151c1b 72%); }
+html[data-theme="dark"] .bank-cta { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 55%, #3b0f7a 100%); }
+html[data-theme="dark"] .bank-exam,
+html[data-theme="dark"] .bank-fig,
+html[data-theme="dark"] .bank-opt td { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .bank-ans { background: rgba(63,191,166,.08); border-color: rgba(63,191,166,.3); }
+html[data-theme="dark"] .sheet { background: #1b2220; }
+html[data-theme="dark"] .sheet img { filter: brightness(.94) contrast(1.02); }
+html[data-theme="dark"] .ink-toolbar { background: var(--surface); border-color: var(--line); }
