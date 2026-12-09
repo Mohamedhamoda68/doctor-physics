@@ -2328,3 +2328,10 @@ body.route-home .app { padding: 0; max-width: none; }
   font-size: var(--fs-sm);
   color: var(--ink-3);
 }
+
+.home-h__count {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--ink-3);
+  margin-inline-start: var(--s2);
+}

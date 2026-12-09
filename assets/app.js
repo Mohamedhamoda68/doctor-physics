@@ -424,7 +424,7 @@
     }).join("");
 
     var stats = [];
-    stats.push(chapters.filter(function (c) { return (c.units || []).length; }).length + " فصول");
+    stats.push(chapters.length + " فصول");
     if (totalL) stats.push(totalL + " محاضرة");
     if (totalV) stats.push(totalV + " فيديو");
     if (totalP) stats.push(totalP + " ورقة PDF");
@@ -437,10 +437,7 @@
           '<p class="home-hero__body">' + esc(DATA.dedication || "") + '</p>' +
         '</section>' +
         '<div class="home-body">' +
-          '<div class="home-cta">' +
-            '<p class="home-sub">' + esc(stats.join(" · ")) + '</p>' +
-          '</div>' +
-          '<h2 class="home-h">الفصول</h2>' +
+          '<h2 class="home-h">الفصول <span class="home-h__count">' + esc(stats.join(" · ")) + '</span></h2>' +
           '<div class="home-secs">' + blocks + '</div>' +
           '<a class="bank-cta" href="#/bank">' +
             '<span class="bank-cta__icon">' + ICON_ASK + '</span>' +
@@ -1203,10 +1200,10 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=40", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=41", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=40", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=41", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1214,7 +1211,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=40", function () {
+          bankLoad("assets/bank.js?v=41", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
