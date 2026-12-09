@@ -402,7 +402,7 @@
         if (c.pdfs) meta.push(c.pdfs + " ورقة");
         var b = bankSectionByName(u.name);
         if (b && b.exams.length) meta.push(b.exams.length + " امتحان");
-        if (!meta.length) meta.push("هيتملى قريب");
+        if (!meta.length) meta.push("لسه فاضي");
         return '' +
           '<a class="home-sec" href="#/s/' + idx + '">' +
             '<span class="home-sec__body">' +
@@ -414,7 +414,7 @@
       }).join("");
 
       var empty = units.length ? "" :
-        '<p class="chapter__empty">' + esc(ch.note || "المحتوى هيتملى أول ما ينزل.") + '</p>';
+        '<p class="chapter__empty">' + esc(ch.note || "المحتوى هيظهر هنا أول ما ينزل.") + '</p>';
 
       return '' +
         '<section class="chapter">' +
@@ -601,8 +601,8 @@
           (s.chapter ? '<p class="eyebrow">' + esc(s.chapter) + '</p>' : '') +
           '<h1 class="pf-h1">' + esc(s.name) + '</h1>' +
           '<div class="empty">' +
-            '<p>الباب ده لسه مفيش فيه محاضرات منزّلة.</p>' +
-            '<p class="empty__note">هيتملى أول ما المستر ينزل المحاضرات والملفات، وهيظهر هنا لوحده.</p>' +
+            '<p>الباب ده لسه مفيش فيه محاضرات.</p>' +
+            '<p class="empty__note">هيظهر هنا أول ما المحاضرات والملفات تنزل.</p>' +
             '<p><a class="btn btn--primary" href="#/">رجوع للفصول</a></p>' +
           '</div>' +
         '</div>';
@@ -1203,10 +1203,10 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=39", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=40", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=39", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=40", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1214,7 +1214,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=39", function () {
+          bankLoad("assets/bank.js?v=40", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
