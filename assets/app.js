@@ -1202,7 +1202,7 @@
     return '<div class="stack">' +
       '<p class="eyebrow">' + esc(b.name) + '</p>' +
       '<div class="bank-prog"><span class="bank-prog__bar"><span style="width:' + pct + '%"></span></span><span class="bank-prog__n">' + n + ' / ' + qs.length + '</span></div>' +
-      '<div class="bank-q"><img class="bank-q__img" src="' + esc(q.img) + '" alt="السؤال ' + n + '" loading="eager" onerror="this.parentNode.classList.add(\'is-missing\')"><p class="bank-q__missing">الصورة مش متاحة</p></div>' +
+      '<div class="bank-q' + (q.img ? '' : ' is-missing') + '">' + (q.img ? '<img class="bank-q__img" src="' + esc(q.img) + '" alt="السؤال ' + n + '" loading="eager" onerror="this.parentNode.classList.add(\'is-missing\')">' : '') + '<p class="bank-q__missing">الصورة مش متاحة على المنصة للسؤال ده</p></div>' +
       '<button class="bank-btn bank-btn--primary" id="bank-reveal" type="button">إظهار الإجابة</button>' +
       '<div class="bank-ans" id="bank-ans" hidden>' + ans + '</div>' +
       '<div class="bank-nav">' + prev + next + '</div>' +
@@ -1289,12 +1289,12 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=53", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=54", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=53", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=54", function () { route(); });
     } else if (parts[0] === "b" || parts[0] === "q") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=53", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=54", function () { route(); });
       else if (parts[0] === "q" && parts[1] && !bankQs(parts[1])) {
         bankLoad("assets/bank-" + parts[1] + ".js?v=" + (window.DIP_VER || 1), function () { route(); });
       }
@@ -1305,7 +1305,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=53", function () {
+          bankLoad("assets/bank.js?v=54", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
