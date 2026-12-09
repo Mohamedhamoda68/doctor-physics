@@ -453,11 +453,11 @@
             '</span>' +
             '<span class="section-card__chevron">' + ICON_CHEVRON + '</span>' +
           '</a>' +
-          '<a class="bank-cta" href="#/bank">' +
+          '<a class="bank-cta" href="https://www.doctorinphysics.com/questions-bank/directories" target="_blank" rel="noopener noreferrer">' +
             '<span class="bank-cta__icon">' + ICON_ASK + '</span>' +
             '<span class="bank-cta__body">' +
               '<span class="bank-cta__title">بنك الأسئلة</span>' +
-              '<span class="bank-cta__meta">كل سؤال في صفحة · الاختيارات وشرح الإجابة</span>' +
+              '<span class="bank-cta__meta">بتفتح على المنصة بحسابك — 16,632 سؤال</span>' +
             '</span>' +
             '<span class="section-card__chevron">' + ICON_CHEVRON + '</span>' +
           '</a>' +
@@ -1216,10 +1216,10 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=47", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=48", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=47", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=48", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1227,7 +1227,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=47", function () {
+          bankLoad("assets/bank.js?v=48", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
