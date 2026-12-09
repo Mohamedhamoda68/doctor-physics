@@ -1303,12 +1303,12 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=65", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=66", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=65", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=66", function () { route(); });
     } else if (parts[0] === "b" || parts[0] === "q") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=65", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=66", function () { route(); });
       else if (parts[0] === "q" && parts[1] && !bankQs(parts[1])) {
         bankLoad("assets/bank-" + parts[1] + ".js?v=" + (window.DIP_VER || 1), function () { route(); });
       }
@@ -1319,7 +1319,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=65", function () {
+          bankLoad("assets/bank.js?v=66", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
