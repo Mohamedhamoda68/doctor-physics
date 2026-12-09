@@ -51,6 +51,17 @@
     h.unshift(row);
     localStorage.setItem(KEY_HIST, JSON.stringify(h.slice(0, 20)));
   }
+  function scanQ(root) {
+    if (!root) return;
+    root.querySelectorAll(".bank-q").forEach(function (d) {
+      var im = d.querySelector(".bank-q__img");
+      if (!im) { d.classList.add("is-missing"); return; }
+      im.addEventListener("error", function () { d.classList.add("is-missing"); });
+      im.addEventListener("load", function () { d.classList.remove("is-missing"); });
+      if (im.complete && im.naturalWidth === 0) d.classList.add("is-missing");
+    });
+  }
+
   function rerender() {
     window.dispatchEvent(new HashChangeEvent("hashchange"));
   }
@@ -120,7 +131,7 @@
       '<span class="ex-timer" id="ex-timer">' + (st.minutes ? fmt(st.left) : "بدون وقت") + "</span></div>" +
       '<div class="bank-prog"><div class="bank-prog__bar"><span style="width:' + pct + '%"></span></div>' +
       '<span class="bank-prog__n">' + (i + 1) + "/" + st.ids.length + "</span></div>" +
-      '<div class="bank-q">' + img + "</div>" +
+      '<div class="bank-q' + (/<img/.test(img) ? "" : " is-missing") + '">' + img + "</div>" +
       '<button type="button" class="btn btn--primary ex-wide" id="ex-reveal">إظهار الإجابة</button>' +
       answerBlock(q || {}, true) +
       '<div class="ex-mark" id="ex-mark" hidden>' +
@@ -171,7 +182,7 @@
       var img = q.img ? '<img class="bank-q__img" src="' + esc(q.img) + '" alt="السؤال ' + (i + 1) + '" loading="lazy">'
         : '<p class="bank-q__missing">الصورة مش متاحة على المنصة للسؤال ده</p>';
       return '<div class="ex-rev"><p class="ex-rev__h">سؤال ' + (i + 1) + "</p>" +
-        '<div class="bank-q">' + img + "</div>" + answerBlock(q, false) + "</div>";
+        '<div class="bank-q' + (/<img/.test(img) ? "" : " is-missing") + '">' + img + "</div>" + answerBlock(q, false) + "</div>";
     }).join("");
     return '<div class="stack"><p class="eyebrow">مراجعة</p><h1 class="pf-h1">الأسئلة اللي غلطت فيها</h1>' +
       rows + '<a class="btn ex-wide" href="#/exam/result">رجوع للنتيجة</a></div>';
@@ -488,7 +499,9 @@
     }
   }
 
-  window.DIP_EXAM = { view: view, mount: mount, history: history, viewExtra: viewExtra, mountExtra: mountExtra };
+  window.DIP_EXAM = { view: view, history: history, viewExtra: viewExtra,
+    mount: function (a) { mount(a); scanQ(a); },
+    mountExtra: function (n, a) { mountExtra(n, a); scanQ(a); } };
   if (/^#\/(exam|wrong|trainings|notes)/.test(location.hash || "")) {
     setTimeout(function () { window.dispatchEvent(new HashChangeEvent("hashchange")); }, 0);
   }
