@@ -2435,3 +2435,37 @@ html[data-theme="dark"] .pf-group__name { color: var(--ink); }
 html[data-theme="dark"] { --pf-row: #1a2221; --pf-track: #2b3532; --pf-line: #26302e; }
 html[data-theme="dark"] .pf-item { background: var(--pf-row); }
 html[data-theme="dark"] .pf-row { background: transparent; }
+
+/* ---------- تدريب من بنك الأسئلة ---------- */
+.ex-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:block}
+.ex-lab{display:block;margin:14px 0 8px;font-size:14px;font-weight:700;color:var(--ink-2)}
+.ex-lab:first-child{margin-top:0}
+.ex-sel{width:100%;height:44px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface-2);color:var(--ink);padding:0 12px;font-family:inherit;font-size:15px}
+.ex-chips{display:flex;gap:8px;flex-wrap:wrap}
+.ex-chip{min-width:56px;height:38px;padding:0 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.ex-chip.is-on{background:var(--violet);border-color:var(--violet);color:#fff}
+.ex-note{margin:14px 0 0;font-size:13px;line-height:1.7;color:var(--ink-3)}
+.ex-start,.ex-wide{display:block;width:100%;text-align:center;margin-top:16px;height:46px;line-height:46px;border-radius:12px;font-weight:700}
+.ex-wide.btn,.ex-start.btn{display:block}
+.ex-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ex-pos{font-size:15px;font-weight:700;color:var(--ink)}
+.ex-timer{font-size:15px;font-weight:700;color:var(--violet);font-variant-numeric:tabular-nums}
+.ex-ans{margin:12px 0 0;background:rgba(63,191,166,.08);border:1px solid rgba(63,191,166,.35);border-radius:14px;padding:14px}
+.ex-ans__head{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--brand)}
+.ex-ans__txt{margin:0;font-size:16px;line-height:1.9;color:var(--ink);white-space:pre-wrap}
+.ex-ans__img{display:block;width:100%;height:auto;border-radius:10px;margin-top:8px}
+.ex-ans__audio{display:block;width:100%;margin-top:10px}
+.ex-mark{display:flex;gap:10px;margin-top:14px}
+.ex-mk{flex:1 1 0;height:46px;border-radius:12px;border:1px solid transparent;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.ex-mk--ok{background:#16a34a;color:#fff}
+.ex-mk--no{background:#dc2626;color:#fff}
+.ex-quit{display:block;width:100%;text-align:center;margin-top:14px;background:none;border:0;font-family:inherit;font-size:14px;color:var(--ink-3);text-decoration:underline;cursor:pointer}
+.ex-score{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ex-score__cell{flex:1 1 100px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.ex-score__cell b{display:block;font-size:22px;color:var(--ink)}
+.ex-score__cell span{display:block;margin-top:4px;font-size:13px;color:var(--ink-3)}
+.ex-rev{margin-top:18px}
+.ex-rev__h{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--violet)}
+.ex-last{margin-top:18px}
+.ex-last__h{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--ink-2)}
+.ex-last__row{margin:0;font-size:14px;color:var(--ink-3)}
