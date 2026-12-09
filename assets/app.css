@@ -2432,3 +2432,6 @@ html[data-theme="dark"] .pf-sec__meta,
 html[data-theme="dark"] .pf-sec__pos { color: var(--ink-2); }
 html[data-theme="dark"] .pf-group__head { background: var(--violet-100); }
 html[data-theme="dark"] .pf-group__name { color: var(--ink); }
+html[data-theme="dark"] { --pf-row: #1a2221; --pf-track: #2b3532; --pf-line: #26302e; }
+html[data-theme="dark"] .pf-item { background: var(--pf-row); }
+html[data-theme="dark"] .pf-row { background: transparent; }
