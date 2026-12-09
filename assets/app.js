@@ -443,6 +443,14 @@
         '<div class="home-body">' +
           '<h2 class="home-h">الباقات <span class="home-h__count">' + esc(stats.join(" · ")) + '</span></h2>' +
           '<div class="home-secs">' + blocks + '</div>' +
+          '<a class="bank-cta" href="https://www.doctorinphysics.com/my-exams/homeworks" target="_blank" rel="noopener noreferrer">' +
+            '<span class="bank-cta__icon">' + ICON_ASK + '</span>' +
+            '<span class="bank-cta__body">' +
+              '<span class="bank-cta__title">نتائج واجباتي</span>' +
+              '<span class="bank-cta__meta">بتفتح على المنصة بحسابك</span>' +
+            '</span>' +
+            '<span class="section-card__chevron">' + ICON_CHEVRON + '</span>' +
+          '</a>' +
           '<a class="bank-cta" href="#/bank">' +
             '<span class="bank-cta__icon">' + ICON_ASK + '</span>' +
             '<span class="bank-cta__body">' +
@@ -654,13 +662,13 @@
         '</div>';
     } else if (v.ext) {
       playerBox = '' +
-        '<div class="player player--frame">' +
-          '<iframe src="' + esc(v.ext) + '" title="' + esc(v.title) + '" loading="lazy" ' +
-            'allow="autoplay; fullscreen; encrypted-media; picture-in-picture" ' +
-            'referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>' +
+        '<div class="player player--ext">' +
+          '<div class="player__fallback">' +
+            '<p class="player__lead">الفيديو ده بيتشغّل بمشغّل المنصة بجلسة حسابك، والعلامة المائية بتاعة المنصة زي ما هي.</p>' +
+            '<a class="btn btn--onDark" href="' + esc(v.ext) + '" target="_blank" rel="noopener noreferrer">' + ICON_PLAY + '<span>شغّل المحاضرة على المنصة</span></a>' +
+          '</div>' +
         '</div>' +
-        '<p class="player-hint">المحاضرة دي بتتشغّل بمشغّل المنصة بجلسة حسابك. لو طلب تسجيل دخول جوه الفريم، سجّل مرة واحدة.</p>' +
-        '<p class="player-alt"><a class="player-alt__link" href="' + esc(v.ext) + '" target="_blank" rel="noopener noreferrer">فتح في تاب جديد</a></p>';
+        '<p class="player-hint">هيفتح في تاب جديد على المنصة بنفس حسابك — مفيش تسجيل دخول جوه التطبيق.</p>';
     } else {
       playerBox = '<div class="player player--ext">' +
           '<div class="player__fallback">' +
@@ -1206,10 +1214,10 @@
     window.scrollTo(0, 0);
 
     if (!parts[0]) {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=42", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=43", function () { route(); });
       else wireHome();
     } else if (parts[0] === "s") {
-      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=42", function () { route(); });
+      if (!window.DIP_BANK) bankLoad("assets/bank.js?v=43", function () { route(); });
     } else if (parts[0] === "bank") {
       var bh2 = parts[1] ? bankFindExam(parts[1]) : null;
       var needIndex = !window.DIP_BANK;
@@ -1217,7 +1225,7 @@
       if (needIndex || needSec) {
         var after = function () { route(); };
         if (needIndex) {
-          bankLoad("assets/bank.js?v=42", function () {
+          bankLoad("assets/bank.js?v=43", function () {
             var h3 = parts[1] ? bankFindExam(parts[1]) : null;
             if (h3) bankLoad("assets/bank-" + h3.sec.index + ".js?v=29", after); else after();
           });
